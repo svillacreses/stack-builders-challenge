@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FilterType {
+  COMMENTS
+  POINTS
+}
+
+model UsageLog {
+  id               String     @id @default(uuid())
+  requestedAt      DateTime   @default(now()) @db.Timestamptz(3)
+  filterType       FilterType
+  entriesProcessed Int
+  resultCount      Int
+  executionTimeMs  Int?
+  success          Boolean    @default(true)
+  errorMessage     String?
+
+  @@index([requestedAt])
+  @@index([filterType])
+}
