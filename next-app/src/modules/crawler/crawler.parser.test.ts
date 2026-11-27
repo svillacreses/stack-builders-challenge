@@ -17,7 +17,7 @@ describe("parseHackerNewsEntries", () => {
   it("should correctly extract the first entry", () => {
     expect(entries[0]).toEqual({
       id: "50657265",
-      number: 1,
+      rank: 1,
       title: "AMD Specific Patches for Llama.cpp",
       points: 183,
       comments: 48,
@@ -27,14 +27,14 @@ describe("parseHackerNewsEntries", () => {
   it("should correctly pair stories with their metadata", () => {
     expect(entries[2]).toMatchObject({
       id: "50657530",
-      number: 3,
+      rank: 3,
       points: 111,
       comments: 166,
     });
 
     expect(entries[6]).toMatchObject({
       id: "50653667",
-      number: 7,
+      rank: 7,
       points: 401,
       comments: 226,
     });
@@ -43,7 +43,7 @@ describe("parseHackerNewsEntries", () => {
   it("should correctly extract self-posts", () => {
     expect(entries[17]).toMatchObject({
       id: "50655664",
-      number: 18,
+      rank: 18,
       title: "Tell HN: Happy Thanksgiving",
       points: 506,
       comments: 128,
@@ -51,7 +51,7 @@ describe("parseHackerNewsEntries", () => {
   });
 
   it("should preserve the original ranking", () => {
-    expect(entries.map((entry) => entry.number)).toEqual(
+    expect(entries.map((entry) => entry.rank)).toEqual(
       Array.from({ length: 30 }, (_, index) => index + 1)
     );
   });
@@ -87,7 +87,7 @@ describe("parseHackerNewsEntries", () => {
     expect(parseHackerNewsEntries(incompleteHtml)).toEqual([
       {
         id: "12345",
-        number: 1,
+        rank: 1,
         title: "Example Story",
         points: 0,
         comments: 0,

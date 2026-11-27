@@ -7,21 +7,20 @@ datasource db {
   provider = "postgresql"
 }
 
-enum FilterType {
-  COMMENTS
-  POINTS
-}
-
 model UsageLog {
   id               String     @id @default(uuid())
   requestedAt      DateTime   @default(now()) @db.Timestamptz(3)
-  filterType       FilterType
+  filtered         Boolean    @default(false)
+  filterWordCount  Int?
+  filterComparison String?
+  filterOrderBy    String?
+  filterOrderField String?
   entriesProcessed Int
   resultCount      Int
-  executionTimeMs  Int?
+  executionTimeMs  Int
   success          Boolean    @default(true)
   errorMessage     String?
 
   @@index([requestedAt])
-  @@index([filterType])
+  @@index([filterWordCount])
 }

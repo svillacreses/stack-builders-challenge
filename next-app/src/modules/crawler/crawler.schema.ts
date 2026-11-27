@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const hackerNewsEntrySchema = z.object({
   id: z.string(),
-  number: z.number().int().positive(),
+  rank: z.number().int().positive(),
   title: z.string().min(1),
   points: z.number().int().nonnegative(),
   comments: z.number().int().nonnegative(),

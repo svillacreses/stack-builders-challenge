@@ -1,6 +1,7 @@
-export const FILTER_TYPES = {
-  COMMENTS: "COMMENTS",
-  POINTS: "POINTS",
-} as const;
-
-export type FilterType = (typeof FILTER_TYPES)[keyof typeof FILTER_TYPES];
+export type FilterParams = {
+  filtered: "0" | "1";
+  word_amount?: string;
+  comparison?: string;
+  order_by?: string;
+  order?: string;
+};

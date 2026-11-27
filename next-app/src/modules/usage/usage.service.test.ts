@@ -23,7 +23,11 @@ describe("usage.service", () => {
 
   it("forwards usage log data to the repository", async () => {
     const data = {
-      filterType: "COMMENTS" as const,
+      filtered: true,
+      filterWordCount: 5,
+      filterComparison: "more",
+      filterOrderBy: "desc",
+      filterOrderField: "comments",
       entriesProcessed: 30,
       resultCount: 12,
       executionTimeMs: 150,
@@ -37,8 +41,22 @@ describe("usage.service", () => {
 
   it("returns usage history with pagination information", async () => {
     const logs = [
-      { id: "1", filterType: "COMMENTS" },
-      { id: "2", filterType: "POINTS" },
+      {
+        id: "1",
+        filtered: true,
+        filterWordCount: 5,
+        filterComparison: "more",
+        filterOrderBy: "desc",
+        filterOrderField: "comments",
+      },
+      {
+        id: "2",
+        filtered: false,
+        filterWordCount: 10,
+        filterComparison: "less_equal",
+        filterOrderBy: "asc",
+        filterOrderField: "points",
+      },
     ];
 
     vi.mocked(getUsageLogs).mockResolvedValue(logs as never);
@@ -64,21 +82,5 @@ describe("usage.service", () => {
       skip: 10,
       take: 10,
     });
-  });
-
-  it("filters usage history by filter type", async () => {
-    await getUsageHistory({
-      page: 1,
-      limit: 20,
-      filterType: "COMMENTS",
-    });
-
-    expect(getUsageLogs).toHaveBeenCalledWith({
-      where: { filterType: "COMMENTS" },
-      skip: 0,
-      take: 20,
-    });
-
-    expect(countUsageLogs).toHaveBeenCalledWith("COMMENTS");
   });
 });

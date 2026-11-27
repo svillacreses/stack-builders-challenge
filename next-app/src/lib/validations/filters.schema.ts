@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { FILTER_TYPES } from "@/domain/filters/filter.types";
-
-export const filterTypeSchema = z.enum(FILTER_TYPES);
 
 export const filterRequestSchema = z.object({
-  filter: filterTypeSchema,
+  filter: z.object({
+    filtered: z.enum(["0", "1"]),
+    word_amount: z.string().optional(),
+    comparison: z.enum(["more", "less_equal"]).optional(),
+    order: z.enum(["asc", "desc"]).optional(),
+    order_by: z.enum(["comments", "points"]).optional(),
+  }),
 });
 
 export type FilterRequest = z.infer<typeof filterRequestSchema>;

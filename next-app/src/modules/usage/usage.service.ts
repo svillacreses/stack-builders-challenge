@@ -1,4 +1,3 @@
-import type { FilterType } from "@/domain/filters/filter.types";
 import {
   createUsageLog as saveUsageLog,
   getUsageLogs,
@@ -8,21 +7,15 @@ import {
 interface GetUsageHistoryInput {
   page: number;
   limit: number;
-  filterType?: FilterType;
 }
 
-export async function getUsageHistory({
-  page,
-  limit,
-  filterType,
-}: GetUsageHistoryInput) {
+export async function getUsageHistory({ page, limit }: GetUsageHistoryInput) {
   const [logs, total] = await Promise.all([
     getUsageLogs({
-      where: filterType ? { filterType } : {},
       skip: (page - 1) * limit,
       take: limit,
     }),
-    countUsageLogs(filterType),
+    countUsageLogs(),
   ]);
 
   return {

@@ -25,7 +25,7 @@ export function parseHackerNewsEntries(html: string) {
 
     const result = hackerNewsEntrySchema.safeParse({
       id,
-      number: rank,
+      rank,
       title,
       points,
       comments,

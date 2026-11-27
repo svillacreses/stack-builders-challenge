@@ -14,28 +14,28 @@ vi.mock("@/modules/usage/usage.service", () => ({
 const mockEntries = [
   {
     id: "1",
-    number: 1,
+    rank: 1,
     title: "This title contains exactly six different words",
     points: 100,
     comments: 20,
   },
   {
     id: "2",
-    number: 2,
+    rank: 2,
     title: "Short title with five words",
     points: 300,
     comments: 10,
   },
   {
     id: "3",
-    number: 3,
+    rank: 3,
     title: "Another title with more than five total words",
     points: 200,
     comments: 50,
   },
   {
     id: "4",
-    number: 4,
+    rank: 4,
     title: "Only four words here",
     points: 400,
     comments: 5,
@@ -51,23 +51,45 @@ describe("executeFilter", () => {
   });
 
   it("filters titles with more than 5 words and sorts by comments", async () => {
-    const result = await executeFilter("COMMENTS");
+    const result = await executeFilter({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "more",
+      order_by: "comments",
+      order: "desc",
+    });
 
     expect(result.map((entry) => entry.id)).toEqual(["3", "1"]);
   });
 
   it("filters titles with 5 or fewer words and sorts by points", async () => {
-    const result = await executeFilter("POINTS");
+    const result = await executeFilter({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "less_equal",
+      order_by: "points",
+      order: "desc",
+    });
 
     expect(result.map((entry) => entry.id)).toEqual(["4", "2"]);
   });
 
   it("creates a usage log after successful execution", async () => {
-    await executeFilter("COMMENTS");
+    await executeFilter({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "more",
+      order_by: "comments",
+      order: "desc",
+    });
 
     expect(createUsageLog).toHaveBeenCalledWith(
       expect.objectContaining({
-        filterType: "COMMENTS",
+        filtered: true,
+        filterWordCount: 5,
+        filterComparison: "more",
+        filterOrderBy: "desc",
+        filterOrderField: "comments",
         entriesProcessed: 4,
         resultCount: 2,
         success: true,
@@ -78,11 +100,23 @@ describe("executeFilter", () => {
   it("logs an error when crawling fails", async () => {
     vi.mocked(crawlHackerNews).mockRejectedValue(new Error("Network error"));
 
-    await expect(executeFilter("COMMENTS")).rejects.toThrow("Network error");
+    await expect(
+      executeFilter({
+        filtered: "1",
+        word_amount: "5",
+        comparison: "more",
+        order_by: "comments",
+        order: "desc",
+      })
+    ).rejects.toThrow("Network error");
 
     expect(createUsageLog).toHaveBeenCalledWith(
       expect.objectContaining({
-        filterType: "COMMENTS",
+        filtered: true,
+        filterWordCount: 5,
+        filterComparison: "more",
+        filterOrderBy: "desc",
+        filterOrderField: "comments",
         entriesProcessed: 0,
         resultCount: 0,
         success: false,

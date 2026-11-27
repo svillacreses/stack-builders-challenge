@@ -15,7 +15,7 @@ describe("POST /api/filters", () => {
     const mockEntries = [
       {
         id: "123",
-        number: 1,
+        rank: 1,
         title: "A story with more than five words",
         points: 100,
         comments: 50,
@@ -27,14 +27,28 @@ describe("POST /api/filters", () => {
     const request = new Request("http://localhost/api/filters", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filter: "COMMENTS" }),
+      body: JSON.stringify({
+        filter: {
+          filtered: "1",
+          word_amount: "5",
+          comparison: "more",
+          order_by: "comments",
+          order: "desc",
+        },
+      }),
     });
 
     const response = await POST(request);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(mockEntries);
-    expect(executeFilter).toHaveBeenCalledWith("COMMENTS");
+    expect(executeFilter).toHaveBeenCalledWith({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "more",
+      order_by: "comments",
+      order: "desc",
+    });
   });
 
   it("returns 400 for an invalid filter", async () => {
@@ -57,7 +71,15 @@ describe("POST /api/filters", () => {
     const request = new Request("http://localhost/api/filters", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ filter: "POINTS" }),
+      body: JSON.stringify({
+        filter: {
+          filtered: "1",
+          word_amount: "5",
+          comparison: "more",
+          order_by: "comments",
+          order: "desc",
+        },
+      }),
     });
 
     const response = await POST(request);

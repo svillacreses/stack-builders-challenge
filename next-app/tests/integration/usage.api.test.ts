@@ -16,7 +16,11 @@ describe("GET /api/usage", () => {
       data: [
         {
           id: "123",
-          filterType: "COMMENTS",
+          filtered: true,
+          filterWordCount: 5,
+          filterComparison: "more",
+          filterOrderBy: "desc",
+          filterOrderField: "comments",
           entriesProcessed: 30,
           resultCount: 12,
         },
@@ -44,7 +48,7 @@ describe("GET /api/usage", () => {
     });
   });
 
-  it("applies pagination and filter query parameters", async () => {
+  it("applies pagination parameters", async () => {
     vi.mocked(getUsageHistory).mockResolvedValue({
       data: [],
       pagination: {
@@ -55,9 +59,7 @@ describe("GET /api/usage", () => {
       },
     });
 
-    const request = new Request(
-      "http://localhost/api/usage?page=2&limit=10&filterType=COMMENTS"
-    );
+    const request = new Request("http://localhost/api/usage?page=2&limit=10");
 
     const response = await GET(request);
 
@@ -66,7 +68,6 @@ describe("GET /api/usage", () => {
     expect(getUsageHistory).toHaveBeenCalledWith({
       page: 2,
       limit: 10,
-      filterType: "COMMENTS",
     });
   });
 

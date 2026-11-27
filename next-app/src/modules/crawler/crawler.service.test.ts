@@ -13,7 +13,7 @@ vi.mock("./crawler.parser", () => ({
 
 const mockEntries = Array.from({ length: 35 }, (_, index) => ({
   id: String(index + 1),
-  number: index + 1,
+  rank: index + 1,
   title: `Story ${index + 1}`,
   points: 100,
   comments: 20,

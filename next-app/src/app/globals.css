@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --text: #1c1b19;
+    --text-2: #5d5a54;
+    --text-3: #8a867e;
+    --line: #e7e4dd;
+    --accent: #d9480f;
+    --accent-bg: #fff0e8;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --surface: #1e1d1a;
+      --text: #f1efea;
+      --text-2: #b0ada5;
+      --text-3: #85827a;
+      --line: #2e2c28;
+      --accent: #ff8a4c;
+      --accent-bg: #2b1d14;
+    }
+  }
+
+  body {
+    margin: 0;
+    color: var(--text);
+    background-color: var(--bg);
+  }
+
+  .full-height-footer {
+    height: calc(100vh - 165px);
+  }
+
+  .full-height {
+    height: calc(100vh - 115px);
+  }
+
+  .sticky-header {
+    top: 0px;
+    position: sticky;
+  }
+
+  .sticky-table-header {
+    top: 58px;
+    position: sticky;
+  }
 }
