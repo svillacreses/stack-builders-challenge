@@ -78,7 +78,6 @@ describe("usage.service", () => {
     });
 
     expect(getUsageLogs).toHaveBeenCalledWith({
-      where: {},
       skip: 10,
       take: 10,
     });

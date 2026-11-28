@@ -1,4 +1,4 @@
-import type { FilterParams } from "@/domain/filters/filter.types";
+import type { FilterParams } from "@/domain/filter.types";
 import { crawlHackerNews } from "@/modules/crawler/crawler.service";
 import { createUsageLog } from "@/modules/usage/usage.service";
 import { countWords } from "./filters.utils";

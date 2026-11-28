@@ -1,23 +1,38 @@
 # Hacker News Crawler
 
-A full-stack application that crawls the first 30 stories from [Hacker News](https://news.ycombinator.com/) and provides filtering options based on title length, points, and comments.
+A full-stack application that crawls the first 30 stories from [Hacker News](https://news.ycombinator.com/) and provides flexible filtering options based on title word count, points, and comments.
+
+## 📸 Screenshots
+
+![Dashboard/Main Page Screenshot](./docs/scraped-data.png)
+![Usage Statistics Page Screenshot](./docs/usage-stats.png)
+
+## 🎥 Demo Video
+
+```
+Soon...
+```
 
 ## Features
 
-- Scrapes the first 30 Hacker News entries.
-- Extracts each story's rank, title, points, and comment count.
-- Provides two filtering options:
-  - **Most Discussed:** Titles with more than 5 words, sorted by comments in descending order.
-  - **Top Rated:** Titles with 5 or fewer words, sorted by points in descending order.
-- Tracks usage history, including timestamps, applied filters, and execution details.
-- Provides a paginated usage history endpoint.
-- Includes automated tests for core functionality.
+- ✅ Scrapes the first 30 Hacker News entries in real-time
+- ✅ Extracts rank, title, points, and comment count for each story
+- ✅ **Flexible filtering** based on:
+  - Title word count (more than / less than or equal to X words)
+  - Sorting by comments or points (ascending/descending)
+- ✅ Tracks complete usage history with:
+  - Timestamp of each request
+  - Applied filter parameters
+  - Execution time and results count
+  - Success/error tracking
+- ✅ Comprehensive automated test coverage
+- ✅ Containerized with Docker & Docker Compose
 
 ## Tech Stack
 
 | Technology   | Purpose                             |
 | ------------ | ----------------------------------- |
-| Next.js      | Full-stack application and API      |
+| Next.js      | Full-stack application              |
 | React        | User interface                      |
 | TypeScript   | Type safety                         |
 | Tailwind CSS | Styling                             |
@@ -30,49 +45,100 @@ A full-stack application that crawls the first 30 stories from [Hacker News](htt
 
 ## Architecture
 
-The application follows a modular structure, separating business logic from infrastructure and presentation.
+The application follows a modular, server-centric architecture with direct service invocation.
 
 ```text
-Frontend (Next.js)
-       |
-       v
-API Route Handlers
-       |
-       v
-Business Modules
-  ├── Crawler
-  ├── Filters
-  └── Usage
-       |
-       v
-Infrastructure
-  ├── Hacker News HTTP Client
-  └── PostgreSQL / Prisma
+Next.js App Router
+  ├── Page Components (Server Components)
+  │   ├── page.tsx (Home)
+  │   └── stats/page.tsx (Stats)
+  │
+  └── Shared Components
+      └── Tables (Server Components)
+            |
+            v
+      Business Modules (Direct calls)
+        ├── Crawler Service
+        │   └── Parser
+        ├── Filters Service
+        │   └── Utils
+        └── Usage Service
+            |
+            v
+        Infrastructure Layer
+          ├── Hacker News HTTP Client
+          └── Database (PostgreSQL + Prisma)
 ```
 
-Scraped stories are processed in memory. Only usage information is persisted in the database.
+**Key Design Decisions:**
 
-## Project Structure
+- ✅ **Server Components** - All data fetching happens server-side
+- ✅ **Database for Usage History** - Only usage logs are persisted
+
+Scraped stories are processed in server memory. Only usage information is persisted in the database.
+
+## Project Structure Overview
 
 ```text
-hacker-news-crawler/
-├── next-app/
+stack-builders-challenge/
+├── next-app/                      # Next.js application
 │   ├── src/
-│   │   ├── app/
-│   │   │   ├── api/
-│   │   │   │   ├── filters/
-│   │   │   │   └── usage/
-│   │   │   └── page.tsx
+│   │   ├── app/                   # Next.js app router
+│   │   │   ├── stats/             # Usage statistics page
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx           # Main page
+│   │   │   └── error.tsx
 │   │   ├── components/
-│   │   ├── domain/
-│   │   ├── infrastructure/
-│   │   ├── lib/
-│   │   └── modules/
-│   ├── prisma/
+│   │   │   ├── hacker-news/       # Domain-specific components
+│   │   │   │   ├── EntriesTable.tsx      # Filtering & display
+│   │   │   │   └── UsageTable.tsx        # History display
+│   │   │   └── ui/                # Reusable UI components
+│   │   │       ├── Button.tsx
+│   │   │       ├── EmptyTable.tsx
+│   │   │       └── SkeletonTable.tsx
+│   │   ├── domain/                # Type definitions
+│   │   │   ├── filter.types.ts
+│   │   │   └── usage.types.ts
+│   │   ├── infrastructure/        # External service clients
+│   │   │   ├── http/              # HTTP clients
+│   │   │   │   └── hacker-news.client.ts
+│   │   │   └── database/          # Database layer
+│   │   │       ├── prisma.ts
+│   │   │       └── usage.repository.ts
+│   │   ├── lib/                   # Utilities
+│   │   │   └── validations/       # Zod schemas
+│   │   │       └── usage.schema.ts
+│   │   ├── modules/               # Business logic (server-only)
+│   │   │   ├── crawler/           # Scraping logic
+│   │   │   │   ├── crawler.service.ts
+│   │   │   │   ├── crawler.parser.ts
+│   │   │   │   ├── crawler.schema.ts
+│   │   │   │   ├── crawler.service.test.ts
+│   │   │   │   └── crawler.parser.test.ts
+│   │   │   ├── filters/           # Filtering & sorting
+│   │   │   │   ├── filters.service.ts
+│   │   │   │   ├── filters.utils.ts
+│   │   │   │   ├── filters.service.test.ts
+│   │   │   │   └── filters.utils.test.ts
+│   │   │   └── usage/             # Usage tracking
+│   │   │       ├── usage.service.ts
+│   │   │       └── usage.service.test.ts
+│   │   └── generated/             # Auto-generated Prisma client
+│   │       └── prisma/
+│   ├── prisma/                    # Database configuration
+│   │   └── schema.prisma
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── next.config.ts
+│   ├── tailwind.config.ts
+│   ├── postcss.config.mts
+│   ├── vitest.config.mts
 │   ├── Dockerfile
-│   └── package.json
-├── docker-compose.yml
-├── .env.example
+│   └── .gitignore
+│
+├── docker-compose.yml             # Docker composition
+├── .env.example                   # Environment template
+├── .gitignore
 └── README.md
 ```
 
@@ -119,66 +185,92 @@ Also since everything is running in docker, you can use the following command to
 npx prisma generate
 ```
 
-### 5. Access the application
+---
 
-Open:
+#### Main Page - Filtering Parameters
 
-http://localhost:3000
+The filtering system accepts the following URL query parameters:
 
-## API Endpoints
+| Parameter     | Type   | Description              | Default   | Values                                     |
+| ------------- | ------ | ------------------------ | --------- | ------------------------------------------ |
+| `filtered`    | string | Enable/disable filtering | `"0"`     | `"0"` (disabled), `"1"` (enabled)          |
+| `word_amount` | string | Word count threshold     | undefined | Any non-negative integer (e.g., `"5"`)     |
+| `comparison`  | string | Comparison operator      | undefined | `"more"` (>), `"less_equal"` (<=)          |
+| `order_by`    | string | Sort field               | undefined | `"comments"`, `"points"`                   |
+| `order`       | string | Sort direction           | undefined | `"asc"` (ascending), `"desc"` (descending) |
 
-### POST `/api/filters`
+---
 
-Executes one of the available filtering operations.
+#### Usage Statistics Page
 
-**Request body:**
+Usage statistics are displayed on a dedicated server-rendered page at `/stats`.
 
-```json
-{
-  "filter": "COMMENTS"
-}
-```
+| Parameter | Type   | Description             | Default | Values               |
+| --------- | ------ | ----------------------- | ------- | -------------------- |
+| `page`    | number | Page number (1-indexed) | `1`     | Any positive integer |
+| `limit`   | number | Results per page        | `20`    | 1-100                |
 
-Available filter values:
+---
 
-- `COMMENTS`: Titles with more than 5 words, sorted by comment count.
-- `POINTS`: Titles with 5 or fewer words, sorted by points.
+## How to Use
 
-**Response:** An array of matching Hacker News entries.
+### Main Page - Browse & Filter Entries
 
-### GET `/api/usage`
+1. **Open the application:**
 
-Retrieves paginated usage history.
+   ```
+   http://localhost:3000
+   ```
 
-**Query parameters:**
+2. **View all 30 Hacker News entries** with their:
+   - Rank
+   - Title
+   - Points
+   - Comments
 
-| Parameter    | Description                              | Default |
-| ------------ | ---------------------------------------- | ------- |
-| `page`       | Page number                              | 1       |
-| `limit`      | Results per page (maximum 100)           | 20      |
-| `filterType` | Optional filter (`COMMENTS` or `POINTS`) | All     |
+3. **Apply filters** using the form controls:
+   - Set word count threshold (default: 5)
+   - Choose comparison (more than / less than or equal)
+   - Sort by comments or points
+   - Choose sort direction (ascending/descending)
 
-Example:
+4. **Click "Apply"** to filter the results
+   - URL updates with filter parameters
+   - Results are computed server-side
+   - Page re-renders with filtered data
 
-```text
-GET /api/usage?page=1&limit=20&filterType=COMMENTS
-```
+5. **Click "Reset"** to clear filters and see all entries
 
-## Running Tests
+### Stats Page - View Usage History
 
-Run the complete test suite:
+1. **Click "Usage Stats"** in the navigation
+
+2. **View your filtering history:**
+   - All previous filter requests
+   - Timestamps of each request
+   - Filter parameters used
+   - Results count and execution time
+   - Success/error status
+
+3. **Navigate through pages:**
+   - Change page number using pagination
+   - Adjust results per page (default: 20)
+
+## Test Coverage
+
+The test suite covers:
+
+- ✅ **Parsing**: HTML parsing and data extraction from Hacker News
+- ✅ **Filtering**: Word count filtering, comparisons, sorting logic
+- ✅ **Utilities**: Word counting algorithms
+- ✅ **Crawling**: End-to-end crawling workflow
+- ✅ **Usage Tracking**: Logging and history recording
+
+View results:
 
 ```bash
-docker compose run --rm app npm test
+docker compose run --rm app npm test -- --reporter=verbose
 ```
-
-Run a specific test file:
-
-```bash
-docker compose run --rm app npm test -- crawler.parser.test.ts
-```
-
-Tests cover parsing, filtering, sorting, crawling, and usage history.
 
 ## Stopping the Application
 
@@ -193,3 +285,15 @@ docker compose down -v
 ```
 
 **Warning:** The second command permanently deletes the database data stored in the Docker volume.
+
+---
+
+**Key Architectural Notes:**
+
+- ✅ **No `/api/` routes** - All services called directly from server components
+- ✅ **Server Components** - All data fetching in `EntriesTable.tsx` and `UsageTable.tsx`
+- ✅ **Form-based Interaction** - Filters submitted via URL query parameters
+- ✅ **Server-side Processing** - Filtering, sorting, and pagaging done server-side
+- ✅ **Database for Persistence** - Only usage logs stored in PostgreSQL
+
+---

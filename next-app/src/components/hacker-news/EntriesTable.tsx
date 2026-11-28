@@ -1,4 +1,5 @@
-import { FilterParams } from "@/domain/filters/filter.types";
+import Form from "next/form";
+import { FilterParams } from "@/domain/filter.types";
 import { executeFilter } from "@/modules/filters/filters.service";
 import { HackerNewsEntry } from "@/modules/crawler/crawler.schema";
 import { crawlHackerNews } from "@/modules/crawler/crawler.service";
@@ -26,8 +27,8 @@ export async function EntriesTable({ params }: FilterProps) {
 
   return entries.length > 0 ? (
     <div className="bg-[var(--surface)] border border-[var(--line)] rounded overflow-x-auto full-height">
-      <form
-        method="get"
+      <Form
+        action="/"
         className="flex items-center gap-3 p-3.5 sticky-header bg-[var(--surface)]"
       >
         <input type="hidden" name="filtered" value="1" />
@@ -80,7 +81,7 @@ export async function EntriesTable({ params }: FilterProps) {
         >
           Reset
         </Button>
-      </form>
+      </Form>
       <table className="w-full border-collapse text-base">
         <thead>
           <tr>
