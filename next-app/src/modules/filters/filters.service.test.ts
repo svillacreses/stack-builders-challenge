@@ -124,4 +124,40 @@ describe("executeFilter", () => {
       })
     );
   });
+
+  it("sorts by comments correctly when all entries have equal comments", async () => {
+    const equalCommentsEntries = mockEntries.map((e) => ({
+      ...e,
+      comments: 50,
+    }));
+    vi.mocked(crawlHackerNews).mockResolvedValue(equalCommentsEntries);
+
+    const result = await executeFilter({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "more",
+      order_by: "comments",
+      order: "desc",
+    });
+
+    expect(result.map((e) => e.id)).toEqual(["1", "3"]);
+  });
+
+  it("sorts by points correctly when all entries have equal points", async () => {
+    const equalPointsEntries = mockEntries.map((e) => ({
+      ...e,
+      points: 250,
+    }));
+    vi.mocked(crawlHackerNews).mockResolvedValue(equalPointsEntries);
+
+    const result = await executeFilter({
+      filtered: "1",
+      word_amount: "5",
+      comparison: "more",
+      order_by: "points",
+      order: "asc",
+    });
+
+    expect(result.map((e) => e.id)).toEqual(["1", "3"]);
+  });
 });

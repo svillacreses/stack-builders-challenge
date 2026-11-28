@@ -82,4 +82,60 @@ describe("usage.service", () => {
       take: 10,
     });
   });
+
+  it("returns pagination info with correct total pages when total equals limit multiple", async () => {
+    const logs = Array(10)
+      .fill(null)
+      .map((_, i) => ({ id: String(i + 1), filtered: false }));
+
+    vi.mocked(getUsageLogs).mockResolvedValue(logs as never);
+    vi.mocked(countUsageLogs).mockResolvedValue(30);
+
+    const result = await getUsageHistory({
+      page: 1,
+      limit: 10,
+    });
+
+    expect(result.pagination).toEqual({
+      page: 1,
+      limit: 10,
+      total: 30,
+      totalPages: 3,
+    });
+  });
+
+  it("returns pagination info when no results exist", async () => {
+    vi.mocked(getUsageLogs).mockResolvedValue([] as never);
+    vi.mocked(countUsageLogs).mockResolvedValue(0);
+
+    const result = await getUsageHistory({
+      page: 1,
+      limit: 10,
+    });
+
+    expect(result).toEqual({
+      data: [],
+      pagination: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+      },
+    });
+  });
+
+  it("calculates correct skip offset for later pages", async () => {
+    vi.mocked(getUsageLogs).mockResolvedValue([] as never);
+    vi.mocked(countUsageLogs).mockResolvedValue(100);
+
+    await getUsageHistory({
+      page: 5,
+      limit: 20,
+    });
+
+    expect(getUsageLogs).toHaveBeenCalledWith({
+      skip: 80,
+      take: 20,
+    });
+  });
 });

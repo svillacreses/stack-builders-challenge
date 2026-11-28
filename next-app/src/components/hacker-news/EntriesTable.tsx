@@ -2,7 +2,6 @@ import Form from "next/form";
 import { FilterParams } from "@/domain/filter.types";
 import { executeFilter } from "@/modules/filters/filters.service";
 import { HackerNewsEntry } from "@/modules/crawler/crawler.schema";
-import { crawlHackerNews } from "@/modules/crawler/crawler.service";
 import Button from "@/components/ui/Button";
 import EmptyTable from "@/components/ui/EmptyTable";
 

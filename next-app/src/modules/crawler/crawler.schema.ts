@@ -2,10 +2,10 @@ import { z } from "zod";
 
 export const hackerNewsEntrySchema = z.object({
   id: z.string(),
-  rank: z.number().int().positive(),
+  rank: z.number().int(),
   title: z.string().min(1),
-  points: z.number().int().nonnegative(),
-  comments: z.number().int().nonnegative(),
+  points: z.number().int(),
+  comments: z.number().int(),
 });
 
 export const hackerNewsEntriesSchema = z.array(hackerNewsEntrySchema);

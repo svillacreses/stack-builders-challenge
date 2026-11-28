@@ -57,4 +57,14 @@ describe("crawlHackerNews", () => {
 
     await expect(crawlHackerNews()).rejects.toThrow("Network error");
   });
+
+  it("returns exactly 30 entries when exactly 30 are available", async () => {
+    const exactEntries = mockEntries.slice(0, 30);
+    vi.mocked(parseHackerNewsEntries).mockReturnValue(exactEntries);
+
+    const result = await crawlHackerNews();
+
+    expect(result).toHaveLength(30);
+    expect(result).toEqual(exactEntries);
+  });
 });
